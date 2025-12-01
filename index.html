@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LowBudgetUC - BGMI UC Top-up</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,
+        "SF Pro Text", "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #050814;
+      color: #f5f7ff;
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .page {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 0% 0%, #56e4ff, #4c65ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .menu-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid #2b3145;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .menu-icon span,
+    .menu-icon span::before,
+    .menu-icon span::after {
+      content: "";
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      background: #e5e9ff;
+      position: absolute;
+    }
+
+    .menu-icon span::before {
+      transform: translateY(-4px);
+    }
+
+    .menu-icon span::after {
+      transform: translateY(4px);
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #151f3f, #050814 55%);
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      border: 1px solid #1a2238;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #b7c2ff;
+      margin-bottom: 8px;
+    }
+
+    .game-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .game-pill {
+      flex: 1;
+      border-radius: 18px;
+      padding: 10px 12px;
+      border: 1px solid #22e1b5;
+      background: linear-gradient(135deg, rgba(28, 248, 194, 0.16), transparent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .game-pill.disabled {
+      opacity: 0.35;
+      border-style: dashed;
+      border-color: #30374f;
+      background: transparent;
+    }
+
+    .game-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #10172b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .game-text-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .game-text-sub {
+      font-size: 11px;
+      color: #a1addd;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 16px;
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper {
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #262d46;
+      background: #050814;
+      outline: none;
+      color: #f5f7ff;
+      font-size: 14px;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #6b7398;
+    }
+
+    .tip-text {
+      font-size: 11px;
+      color: #7c88b7;
+    }
+
+    .btn {
+      margin-top: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #27e2b7, #1bc0ff);
+      color: #031019;
+      box-shadow: 0 10px 25px rgba(22, 214, 185, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 16px rgba(22, 214, 185, 0.25);
+      opacity: 0.95;
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .pkg-card {
+      padding: 12px 12px 10px;
+      border-radius: 14px;
+      border: 1px solid #243052;
+      background: radial-gradient(circle at top left, #10172b, #050814);
+      cursor: pointer;
+      transition: border 0.1s ease, transform 0.07s ease, box-shadow 0.1s ease;
+      position: relative;
+    }
+
+    .pkg-card:hover {
+      border-color: #29e5ba;
+      box-shadow: 0 8px 22px rgba(9, 255, 202, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .pkg-uc {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .pkg-tag {
+      font-size: 11px;
+      color: #8a94c0;
+      margin-bottom: 6px;
+    }
+
+    .pkg-price {
+      font-size: 15px;
+      font-weight: 600;
+      color: #2df0c0;
+    }
+
+    .pkg-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 9px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: rgba(45, 240, 192, 0.12);
+      border: 1px solid rgba(45, 240, 192, 0.55);
+      color: #86ffe2;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 11px;
+      color: #7b86b0;
+    }
+
+    .footer strong {
+      color: #d0d7ff;
+    }
+
+    .footer a {
+      color: #3df3c7;
+      text-decoration: underline;
+    }
+
+    @media (min-width: 600px) {
+      .page {
+        margin-top: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <div class="brand-name">LowBudgetUC</div>
+      </div>
+      <div class="menu-icon">
+        <span></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-title">Select Game</div>
+        <div class="game-row">
+          <div class="game-pill">
+            <div class="game-icon">🪖</div>
+            <div>
+              <div class="game-text-title">BGMI</div>
+              <div class="game-text-sub">Official UC Seller*</div>
+            </div>
+          </div>
+          <div class="game-pill disabled">
+            <div class="game-icon">🔥</div>
+            <div>
+              <div class="game-text-title">Free Fire</div>
+              <div class="game-text-sub">Coming soon</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-label">Player ID</div>
+        <div class="input-wrapper">
+          <input type="text" placeholder="Enter Player ID" />
+        </div>
+        <div class="tip-text">
+          Tip: Double-check your Player ID. We never ask for passwords/OTPs.
+        </div>
+        <button class="btn">Verify Player ID</button>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Choose Package</div>
+
+        <div class="packages-grid">
+          <div class="pkg-card">
+            <div class="pkg-uc">5400 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹499</div>
+            <div class="pkg-badge">Best Deal</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">9250 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹599</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">13100 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹699</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">25212 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹799</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">32400 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹899</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">38500 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹999</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">47000 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹1299</div>
+          </div>
+
+          <div class="pkg-card">
+            <div class="pkg-uc">56500 UC</div>
+            <div class="pkg-tag">Instant processing</div>
+            <div class="pkg-price">₹1499</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        *This is a demo front-end site. For real UC delivery & payments,
+        backend integration is required. <br />
+        <strong>LowBudgetUC</strong> – contact us on
+        <a href="mailto:support@lowbudgetuc.store">support@lowbudgetuc.store</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
